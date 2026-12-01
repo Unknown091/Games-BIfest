@@ -1,0 +1,1128 @@
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #7dd3fc;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    body.cursor-hidden,
+    body.cursor-hidden * {
+      cursor: none !important;
+    }
+
+    /* Playful 3D Cartoon Buttons */
+    .btn-cartoon {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.28), 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+    .btn-cartoon:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.28), 0 12px 22px rgba(15, 23, 42, 0.22);
+    }
+    .btn-cartoon:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.3);
+    }
+    .btn-cartoon:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Gacha Ready Pulse */
+    @keyframes gachaPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7), 0 5px 0 rgba(15, 23, 42, 0.28); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), 0 7px 0 rgba(15, 23, 42, 0.28); }
+    }
+    .gacha-ready-pulse {
+      animation: gachaPulse 1.35s infinite ease-in-out;
+    }
+
+    /* Slot Machine Cabinet & Chasing Marquee Lights */
+    .slot-cabinet {
+      position: relative;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #1e1b4b 100%);
+      border: 4px solid #f59e0b;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55), 0 10px 28px rgba(15, 23, 42, 0.35);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .slot-cabinet.cabinet-spinning {
+      border-color: #fde047;
+      box-shadow: inset 0 0 26px rgba(250, 204, 21, 0.25), 0 0 28px rgba(250, 204, 21, 0.65);
+    }
+    .slot-cabinet.cabinet-jackpot {
+      border-color: #34d399;
+      box-shadow: inset 0 0 36px rgba(52, 211, 153, 0.45), 0 0 42px rgba(52, 211, 153, 0.85);
+    }
+    .slot-cabinet.cabinet-lightning {
+      border-color: #38bdf8;
+      box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.65), 0 0 50px rgba(56, 189, 248, 0.95);
+    }
+    .slot-cabinet.cabinet-joker {
+      border-color: #f43f5e;
+      box-shadow: inset 0 0 40px rgba(244, 63, 94, 0.6), 0 0 44px rgba(163, 230, 53, 0.85);
+    }
+
+    .marquee-bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #fde047;
+      box-shadow: 0 0 8px #facc15;
+      animation: bulbChase 0.9s infinite alternate;
+    }
+    .marquee-bulb:nth-child(even) {
+      background: #fb7185;
+      box-shadow: 0 0 8px #f43f5e;
+      animation-delay: 0.45s;
+    }
+    .cabinet-spinning .marquee-bulb {
+      animation-duration: 0.22s;
+    }
+    @keyframes bulbChase {
+      0% { opacity: 0.3; transform: scale(0.78); }
+      100% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* Slot Machine Reels */
+    .reel-window {
+      height: 92px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 22%, #ffffff 78%, #e2e8f0 100%);
+      border: 4px solid #fbbf24;
+      border-radius: 16px;
+      box-shadow: inset 0 6px 10px rgba(15, 23, 42, 0.16), inset 0 -6px 10px rgba(15, 23, 42, 0.16);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+    }
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+    }
+    .reel-cell {
+      height: 92px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .reel-locked-dragon {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.85), inset 0 0 12px rgba(16, 185, 129, 0.35);
+      transform: scale(1.04);
+    }
+    .reel-locked-gold {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.85), inset 0 0 12px rgba(245, 158, 11, 0.3);
+      transform: scale(1.03);
+    }
+    .reel-locked-lightning {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.95), inset 0 0 14px rgba(56, 189, 248, 0.45);
+      transform: scale(1.04);
+    }
+    .reel-locked-joker {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.9), inset 0 0 12px rgba(163, 230, 53, 0.4);
+      transform: scale(1.03);
+    }
+
+
+    /* Mega 5-Reel Slot & Lucky Roulette Cabinets */
+    .slot-cabinet-mega {
+      background: linear-gradient(180deg, #3b0764 0%, #6b21a8 55%, #3b0764 100%);
+      border-color: #e879f9;
+    }
+    .slot-cabinet-roulette {
+      background: linear-gradient(180deg, #064e3b 0%, #047857 55%, #064e3b 100%);
+      border-color: #34d399;
+    }
+    .reel-window-mega {
+      height: 76px;
+      border-width: 3px;
+      border-radius: 12px;
+    }
+    .reel-window-mega .reel-cell {
+      height: 76px;
+      font-size: 2.05rem;
+    }
+    .roulette-pointer {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #fde047;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.75));
+    }
+
+
+    /* Blue Gem Gacha Ready Pulse */
+    @keyframes gemPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.78), 0 5px 0 rgba(15, 23, 42, 0.28); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(56, 189, 248, 0), 0 7px 0 rgba(15, 23, 42, 0.28); }
+    }
+    .gem-ready-pulse {
+      animation: gemPulse 1.35s infinite ease-in-out;
+    }
+
+    /* Gem Gacha Chest Cutscene Animations */
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: scale(0.5) translateY(18px); }
+      70% { opacity: 1; transform: scale(1.06) translateY(-3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-card-pop {
+      animation: cardPopIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes mythicGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.85), 0 0 34px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), 0 0 52px rgba(250, 204, 21, 0.95); }
+    }
+    .card-mythic-glow {
+      animation: mythicGlow 1.2s infinite ease-in-out;
+    }
+
+    .slot-cabinet.cabinet-crimson {
+      border-color: #dc2626;
+      box-shadow: inset 0 0 42px rgba(220, 38, 38, 0.72), 0 0 48px rgba(244, 63, 94, 0.92);
+    }
+    .reel-locked-crimson {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.95), inset 0 0 14px rgba(244, 63, 94, 0.48);
+      transform: scale(1.05);
+    }
+
+    /* Screen Shake & Red Hit Flash when Worm Gets Hit */
+    @keyframes screenHitShake {
+      0%   { transform: translate(0px, 0px); }
+      15%  { transform: translate(-8px, 6px); }
+      30%  { transform: translate(8px, -6px); }
+      45%  { transform: translate(-6px, -4px); }
+      60%  { transform: translate(6px, 5px); }
+      75%  { transform: translate(-4px, 2px); }
+      90%  { transform: translate(3px, -2px); }
+      100% { transform: translate(0px, 0px); }
+    }
+    .canvas-screen-shake {
+      animation: screenHitShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes hitFlashFade {
+      0%   { opacity: 0.52; }
+      100% { opacity: 0; }
+    }
+    .animate-hit-flash {
+      animation: hitFlashFade 0.28s ease-out forwards;
+    }
+
+    /* Quick Gacha Blitz & Animated Rewards Popup */
+    @keyframes quickMachineFlash {
+      0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85); }
+      45%  { transform: scale(1.03); box-shadow: 0 0 28px 4px rgba(56, 189, 248, 0.85); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .quick-machine-flash {
+      animation: quickMachineFlash 0.24s ease-out;
+    }
+
+    @keyframes quickMiniPop {
+      0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.6); }
+      25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+    }
+    .quick-mini-pop {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      z-index: 30;
+      pointer-events: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.38);
+      animation: quickMiniPop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes rewardModalPop {
+      0%   { opacity: 0; transform: scale(0.65) translateY(24px); }
+      65%  { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-reward-modal {
+      animation: rewardModalPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes confettiDrop {
+      0%   { opacity: 1; transform: translateY(-10px) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translateY(85px) rotate(320deg) scale(0.5); }
+    }
+    .quick-confetti-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiDrop 1.15s ease-out forwards;
+    }
+
+    /* Fullscreen Lightning & Poison Overlays */
+    @keyframes lightningFlash {
+      0% { opacity: 0; }
+      15% { opacity: 0.92; }
+      35% { opacity: 0.25; }
+      55% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+    .animate-lightning-flash {
+      animation: lightningFlash 0.72s ease-out forwards;
+    }
+
+    /* Floating Popups */
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      25% { opacity: 1; transform: translate(-50%, -22px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(0.95); }
+    }
+    .floating-popup {
+      position: fixed;
+      pointer-events: none;
+      z-index: 35;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(15, 23, 42, 0.65), 0 0 2px #0f172a;
+      animation: floatUpFade 1.05s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    /* Banner Slam */
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(-20px); }
+      65% { opacity: 1; transform: scale(1.06) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-banner-pop {
+      animation: bannerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Clean bottom-left keyboard legend (Virtual Joystick removed) */
+
+
+    /* Pre-Run Class & Sovereign Pantheon Animations */
+    @keyframes pantheonModalRise {
+      0%   { opacity: 0; transform: scale(0.84) translateY(28px); }
+      70%  { opacity: 1; transform: scale(1.02) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pantheon-modal {
+      animation: pantheonModalRise 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes classCardPop {
+      0%   { opacity: 0; transform: translateY(22px) scale(0.88); }
+      75%  { opacity: 1; transform: translateY(-3px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-class-card {
+      animation: classCardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes godCardReveal {
+      0%   { opacity: 0; transform: perspective(900px) rotateY(72deg) translateY(34px) scale(0.78); }
+      65%  { opacity: 1; transform: perspective(900px) rotateY(-6deg) translateY(-6px) scale(1.04); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0deg) translateY(0) scale(1); }
+    }
+    .animate-god-card {
+      animation: godCardReveal 0.62s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+    }
+
+    .god-card-wrap {
+      position: relative;
+      z-index: 1;
+      transition: z-index 0s;
+    }
+    .god-card-wrap:hover {
+      z-index: 20;
+    }
+    .god-card-hover {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.45);
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1.42, 0.36, 1),
+        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.28s ease;
+      will-change: transform, box-shadow;
+    }
+    .god-card-hover:hover {
+      transform: translateY(-16px) scale(1.065);
+      filter: brightness(1.09);
+      box-shadow:
+        0 26px 48px rgba(15, 23, 42, 0.72),
+        0 0 38px rgba(250, 204, 21, 0.72),
+        0 0 18px rgba(56, 189, 248, 0.58);
+    }
+    .god-card-hover:active {
+      transform: translateY(-6px) scale(1.02);
+      transition-duration: 0.1s;
+    }
+    .god-card-icon {
+      transition: transform 0.34s cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .god-card-hover:hover .god-card-icon {
+      transform: translateY(-4px) scale(1.14);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.65);
+    }
+    .god-card-cta {
+      transition: transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
+    }
+    .god-card-hover:hover .god-card-cta {
+      transform: scale(1.04);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.55);
+    }
+    .class-card-selected {
+      box-shadow: 0 0 0 3px #fde047, 0 0 24px rgba(250, 204, 21, 0.65) !important;
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    @keyframes ascensionSlam {
+      0%   { opacity: 0; transform: scale(0.45) translateY(-22px); }
+      25%  { opacity: 1; transform: scale(1.07) translateY(0); }
+      82%  { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-16px); }
+    }
+    .animate-ascension-banner {
+      animation: ascensionSlam 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tactile Keycap Badge & Reworked RPG Card Polish */
+    .kbd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 7px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.7rem;
+      line-height: 1.2;
+      background: rgba(15, 23, 42, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.25);
+    }
+    .rpg-card-lift {
+      transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .rpg-card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Dragon Elemental Active Skill [R] Ready Pulse */
+    @keyframes elementSkillPulse {
+      0%, 100% { box-shadow: 0 5px 0 rgba(15, 23, 42, 0.28), 0 0 0 0 rgba(250, 204, 21, 0.72); }
+      50%      { box-shadow: 0 7px 0 rgba(15, 23, 42, 0.28), 0 0 22px 4px rgba(56, 189, 248, 0.78); }
+    }
+    .element-skill-ready {
+      animation: elementSkillPulse 1.5s infinite ease-in-out;
+    }
+
+    /* 3-Boss Gauntlet HUD Accents */
+    @keyframes ghidorahOmniShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .ghidorah-omni-bar {
+      background: linear-gradient(90deg, #ef4444, #0ea5e9, #10b981, #f59e0b, #a855f7, #facc15) !important;
+      background-size: 260% 100% !important;
+      animation: ghidorahOmniShift 2.4s linear infinite;
+    }
+    .witch-enrage-glow {
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.72), 0 6px 16px rgba(15, 23, 42, 0.25) !important;
+    }
+
+    /* Perimeter Action-RPG HUD Glass & Compact Status Chips */
+    .hud-glass {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .hud-divider {
+      display: inline-block;
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.45);
+    }
+    .hud-boss-slim {
+      backdrop-filter: blur(8px);
+    }
+    .hud-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border-width: 2px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.34);
+    }
+    .toast-compact {
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.30);
+    }
+    @keyframes centerToastPop {
+      0%   { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      14%  { opacity: 1; transform: translateY(0) scale(1.03); }
+      24%  { opacity: 1; transform: translateY(0) scale(1.0); }
+      100% { opacity: 1; transform: translateY(0) scale(1.0); }
+    }
+    .toast-center {
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.45);
+      animation: centerToastPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes urgentHighlightPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.72), 0 10px 28px rgba(15, 23, 42, 0.55); transform: scale(1); }
+      50%      { box-shadow: 0 0 34px rgba(244, 63, 94, 0.92), 0 0 16px rgba(250, 204, 21, 0.95), 0 12px 32px rgba(15, 23, 42, 0.6); transform: scale(1.018); }
+    }
+    .toast-urgent-highlight {
+      animation: centerToastPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards, urgentHighlightPulse 1.15s ease-in-out 0.36s infinite;
+    }
+    .objective-callout-glow {
+      animation: urgentHighlightPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes dragonLowHpPulse {
+      0%, 100% { border-color: #f43f5e; box-shadow: 0 0 18px rgba(244, 63, 94, 0.78), 0 10px 24px rgba(15, 23, 42, 0.55); }
+      50%      { border-color: #fde047; box-shadow: 0 0 34px rgba(239, 68, 68, 0.96), 0 10px 28px rgba(15, 23, 42, 0.65); }
+    }
+    .dragon-low-hp-pulse {
+      animation: dragonLowHpPulse 0.85s ease-in-out infinite !important;
+    }
+    @keyframes lowHpVignettePulse {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 0.88; }
+    }
+    .animate-low-hp-vignette {
+      animation: lowHpVignettePulse 1.0s ease-in-out infinite;
+    }
+
+    /* Leaderboard Player Build Showcase Drawer */
+    @keyframes lbBuildReveal {
+      0%   { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .lb-build-drawer {
+      animation: lbBuildReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .lb-row-clickable {
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .lb-row-clickable:hover {
+      background-color: rgba(241, 245, 249, 0.92);
+    }
+    .lb-mini-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1;
+      border: 1.5px solid rgba(148, 163, 184, 0.5);
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Victory Trophy Gem Reveal & Vault Showcase Animations */
+    @keyframes trophyTapFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-6px) scale(1.03); }
+    }
+    .trophy-tap-pulse {
+      animation: trophyTapFloat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes trophySovereignBorder {
+      0%   { border-color: #f472b6; box-shadow: 0 0 28px rgba(244, 114, 182, 0.78), 0 0 54px rgba(168, 85, 247, 0.45); }
+      33%  { border-color: #fde047; box-shadow: 0 0 32px rgba(250, 204, 21, 0.85), 0 0 58px rgba(244, 63, 94, 0.50); }
+      66%  { border-color: #38bdf8; box-shadow: 0 0 32px rgba(56, 189, 248, 0.85), 0 0 58px rgba(168, 85, 247, 0.55); }
+      100% { border-color: #f472b6; box-shadow: 0 0 28px rgba(244, 114, 182, 0.78), 0 0 54px rgba(168, 85, 247, 0.45); }
+    }
+    .trophy-sovereign-glow {
+      animation: trophySovereignBorder 2.8s linear infinite !important;
+    }
+
+    @keyframes trophyCardRevealPop {
+      0%   { opacity: 0; transform: scale(0.76) translateY(16px); }
+      65%  { opacity: 1; transform: scale(1.04) translateY(-3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-trophy-reveal {
+      animation: trophyCardRevealPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .trophy-slot-chip {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .trophy-slot-chip:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    /* ===================================================================== */
+    /* ROYAL MAIN MENU & DRAMATIC STORY SLIDESHOW CINEMATICS                 */
+    /* ===================================================================== */
+    @keyframes royalShimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .menu-title-shimmer {
+      background-size: 220% 220%;
+      animation: royalShimmer 5s ease infinite;
+    }
+
+    @keyframes wormCtaPulse {
+      0%, 100% { box-shadow: 0 6px 0 rgba(15, 23, 42, 0.35), 0 0 0 0 rgba(244, 114, 182, 0.72), 0 12px 28px rgba(15, 23, 42, 0.35); }
+      50%      { box-shadow: 0 6px 0 rgba(15, 23, 42, 0.35), 0 0 0 12px rgba(244, 114, 182, 0), 0 14px 32px rgba(244, 114, 182, 0.45); }
+    }
+    .btn-worm-cta {
+      animation: wormCtaPulse 2.1s ease-in-out infinite;
+    }
+
+    .menu-glass-card {
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 27, 75, 0.88) 52%, rgba(15, 23, 42, 0.93) 100%);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .menu-fullscreen-shell {
+      background:
+        radial-gradient(ellipse 68% 85% at 14% 46%, rgba(15, 23, 42, 0.92) 0%, rgba(30, 27, 75, 0.72) 52%, transparent 100%),
+        radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 76% 84%, rgba(236, 72, 153, 0.18) 0%, transparent 46%),
+        linear-gradient(115deg, rgba(2, 6, 23, 0.84) 0%, rgba(15, 23, 42, 0.62) 52%, rgba(30, 27, 75, 0.68) 100%);
+      backdrop-filter: blur(6px);
+    }
+
+    @keyframes ambientOrbDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.45; }
+      50%      { transform: translate3d(26px, -22px, 0) scale(1.12); opacity: 0.72; }
+    }
+    .menu-ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(68px);
+      pointer-events: none;
+      animation: ambientOrbDrift 9s ease-in-out infinite;
+    }
+    .menu-ambient-orb-2 {
+      animation-delay: -4.5s;
+      animation-duration: 11.5s;
+    }
+
+    /* Flowing Glass Surfaces (Soft, Airy, Non-Boxy) */
+    .flow-glass-soft {
+      background: linear-gradient(150deg, rgba(15, 23, 42, 0.56) 0%, rgba(30, 27, 75, 0.42) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 54px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .flow-ribbon-link {
+      position: relative;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.64) 0%, rgba(30, 41, 59, 0.34) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .flow-ribbon-link:hover {
+      transform: translateX(7px);
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.82) 0%, rgba(51, 65, 85, 0.45) 100%);
+      border-color: rgba(253, 224, 71, 0.52);
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.42);
+    }
+
+    /* Animated Shimmer Sweep on Primary Play CTAs */
+    @keyframes ctaSheenSweep {
+      0%   { transform: translateX(-140%) skewX(-22deg); }
+      38%, 100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    .cta-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      animation: ctaSheenSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Frosted Aurora Glass for Multiplayer Lobby, Pre-Run Sync & MVP Podium */
+    .coop-aurora-modal {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(244, 114, 182, 0.16) 0%, transparent 48%),
+        linear-gradient(155deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 27, 75, 0.90) 52%, rgba(9, 14, 32, 0.95) 100%);
+      backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(103, 232, 249, 0.45);
+      box-shadow: 0 32px 84px rgba(2, 6, 23, 0.80), 0 0 42px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .coop-pod-card {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.68) 0%, rgba(30, 41, 59, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .coop-pod-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.55);
+      box-shadow: 0 18px 36px rgba(2, 6, 23, 0.48);
+    }
+
+    /* Cinematic Full-Bleed Story Theatre Overlays */
+    .story-top-scrim {
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.84) 0%, rgba(2, 6, 23, 0.42) 60%, transparent 100%);
+    }
+    .story-bottom-scrim {
+      background: linear-gradient(0deg, rgba(2, 6, 23, 0.97) 0%, rgba(15, 23, 42, 0.86) 54%, rgba(15, 23, 42, 0.32) 84%, transparent 100%);
+    }
+    .story-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: width 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .story-dot-active {
+      width: 26px;
+      background: linear-gradient(90deg, #fde047, #fb923c);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+    }
+    .story-flourish-line {
+      height: 2px;
+      background: linear-gradient(90deg, #fde047 0%, rgba(244, 114, 182, 0.65) 45%, transparent 100%);
+    }
+
+    @keyframes diceSpinPop {
+      0%   { transform: rotate(0deg) scale(1); }
+      45%  { transform: rotate(200deg) scale(1.22); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice-roll {
+      animation: diceSpinPop 0.36s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes inputErrorShake {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-7px); }
+      40%      { transform: translateX(7px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+    .animate-input-shake {
+      animation: inputErrorShake 0.36s ease-in-out;
+    }
+
+    .story-keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #fef08a;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.65);
+    }
+
+    .menu-nav-btn {
+      transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .menu-nav-btn:hover {
+      transform: translateX(4px);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.38);
+    }
+
+    /* Cinematic Transition Curtain */
+    @keyframes curtainSweepIn {
+      0%   { opacity: 0; transform: scale(1.06); }
+      22%  { opacity: 1; transform: scale(1.0); }
+      78%  { opacity: 1; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(0.98); }
+    }
+    .animate-story-curtain {
+      animation: curtainSweepIn 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Dramatic Story Slideshow Stage & Typewriter Cursor */
+    @keyframes slideCaptionRise {
+      0%   { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-caption {
+      animation: slideCaptionRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .story-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: #fde047;
+      animation: caretBlink 0.75s infinite;
+    }
+
+
+    /* Co-op Cursed Gambit Die Fate Banner Entrance & Glow */
+    @keyframes gambitBannerPop {
+      0%   { opacity: 0; transform: translateY(-10px) scale(0.92); box-shadow: 0 0 0 rgba(232, 121, 249, 0); }
+      60%  { opacity: 1; transform: translateY(2px) scale(1.03); box-shadow: 0 0 28px rgba(232, 121, 249, 0.65); }
+      100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 12px 32px rgba(88, 28, 135, 0.55); }
+    }
+    .animate-gambit-pop {
+      animation: gambitBannerPop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+
+    /* ===================================================================== */
+    /* ROYAL HANDBOOK KEYCAPS & BABY-MODE INTERACTIVE HOVER ANIMATIONS       */
+    /* ===================================================================== */
+    .help-keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #fef08a;
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1.5px solid rgba(253, 224, 71, 0.55);
+      box-shadow: 0 2.5px 0 rgba(2, 6, 23, 0.85);
+    }
+
+    .baby-step-card {
+      position: relative;
+      transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+    }
+    .baby-step-card:hover,
+    .baby-step-card.baby-card-active {
+      transform: translateY(-7px) scale(1.04);
+      background-color: rgba(15, 23, 42, 0.94);
+      box-shadow: 0 16px 32px rgba(2, 6, 23, 0.65), 0 0 26px rgba(250, 204, 21, 0.42);
+      border-color: #fde047 !important;
+    }
+
+    @keyframes babyArrowPulse {
+      0%, 100% { transform: translateX(0); opacity: 0.65; }
+      50%      { transform: translateX(5px); opacity: 1; text-shadow: 0 0 12px #fde047; }
+    }
+    .baby-flow-arrow {
+      animation: babyArrowPulse 1.35s ease-in-out infinite;
+    }
+
+    /* Step 1 Hover: Cute Worm Wiggle & Spinning Coin */
+    @keyframes babyWormWiggle {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25%      { transform: translate(4px, -7px) rotate(-6deg); }
+      50%      { transform: translate(7px, -2px) rotate(5deg); }
+      75%      { transform: translate(2px, -6px) rotate(-4deg); }
+    }
+    @keyframes babyCoinBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-9px) scale(1.16); }
+    }
+    .baby-card-play:hover .baby-anim-worm,
+    .baby-card-play.baby-card-active .baby-anim-worm {
+      transform-origin: 48px 60px;
+      animation: babyWormWiggle 0.65s ease-in-out infinite;
+    }
+    .baby-card-play:hover .baby-anim-coin,
+    .baby-card-play.baby-card-active .baby-anim-coin {
+      transform-origin: 92px 28px;
+      animation: babyCoinBounce 0.52s ease-in-out infinite;
+    }
+
+    /* Step 2 Hover: Slot Machine Jackpot Shake & Popping Blue Gem */
+    @keyframes babySlotBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      30%      { transform: scale(1.07) rotate(-3deg); }
+      65%      { transform: scale(1.06) rotate(3deg); }
+    }
+    @keyframes babyGemPop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-10px) scale(1.22) rotate(8deg); }
+    }
+    .baby-card-gacha:hover .baby-anim-slot,
+    .baby-card-gacha.baby-card-active .baby-anim-slot {
+      transform-origin: 54px 52px;
+      animation: babySlotBounce 0.45s ease-in-out infinite;
+    }
+    .baby-card-gacha:hover .baby-anim-gempop,
+    .baby-card-gacha.baby-card-active .baby-anim-gempop {
+      transform-origin: 96px 70px;
+      animation: babyGemPop 0.55s ease-in-out infinite;
+    }
+
+    /* Step 3 Hover: Dragon Wing Flap & Blazing Fireball Puff */
+    @keyframes babyWingFlapL {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(22deg) translateY(-4px); }
+    }
+    @keyframes babyWingFlapR {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(-22deg) translateY(-4px); }
+    }
+    @keyframes babyFlamePuff {
+      0%, 100% { transform: scale(0.92); opacity: 0.9; }
+      50%      { transform: scale(1.32) translate(4px, -4px); opacity: 1; }
+    }
+    .baby-card-dragon:hover .baby-anim-wingL,
+    .baby-card-dragon.baby-card-active .baby-anim-wingL {
+      transform-origin: 54px 50px;
+      animation: babyWingFlapL 0.42s ease-in-out infinite;
+    }
+    .baby-card-dragon:hover .baby-anim-wingR,
+    .baby-card-dragon.baby-card-active .baby-anim-wingR {
+      transform-origin: 66px 50px;
+      animation: babyWingFlapR 0.42s ease-in-out infinite;
+    }
+    .baby-card-dragon:hover .baby-anim-flame,
+    .baby-card-dragon.baby-card-active .baby-anim-flame {
+      transform-origin: 94px 70px;
+      animation: babyFlamePuff 0.48s ease-in-out infinite;
+    }
+
+    /* Step 4 Hover: Boss Bonk Shake & Exploding BOOM Star */
+    @keyframes babyBossBonk {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25%      { transform: translateX(-5px) rotate(-6deg); }
+      75%      { transform: translateX(5px) rotate(6deg); }
+    }
+    @keyframes babyBoomSpin {
+      0%, 100% { transform: scale(0.9) rotate(0deg); }
+      50%      { transform: scale(1.28) rotate(22deg); }
+    }
+    .baby-card-boss:hover .baby-anim-boss,
+    .baby-card-boss.baby-card-active .baby-anim-boss {
+      transform-origin: 58px 52px;
+      animation: babyBossBonk 0.36s ease-in-out infinite;
+    }
+    .baby-card-boss:hover .baby-anim-boom,
+    .baby-card-boss.baby-card-active .baby-anim-boom {
+      transform-origin: 94px 36px;
+      animation: babyBoomSpin 0.46s ease-in-out infinite;
+    }
+
+    /* Step 5 Hover: Dancing Royal Crown, Gleaming Gem & Party Confetti */
+    @keyframes babyCrownHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-7px) rotate(-5deg); }
+    }
+    @keyframes babyTrophyGleam {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px #f472b6); }
+      50%      { transform: scale(1.15); filter: drop-shadow(0 0 14px #fde047); }
+    }
+    @keyframes babyConfettiDance {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.75; }
+      50%      { transform: translateY(-6px) scale(1.3); opacity: 1; }
+    }
+    .baby-card-fun:hover .baby-anim-crown,
+    .baby-card-fun.baby-card-active .baby-anim-crown {
+      transform-origin: 60px 24px;
+      animation: babyCrownHop 0.55s ease-in-out infinite;
+    }
+    .baby-card-fun:hover .baby-anim-trophy,
+    .baby-card-fun.baby-card-active .baby-anim-trophy {
+      transform-origin: 60px 62px;
+      animation: babyTrophyGleam 0.65s ease-in-out infinite;
+    }
+    .baby-card-fun:hover .baby-anim-confetti,
+    .baby-card-fun.baby-card-active .baby-anim-confetti {
+      transform-origin: 60px 40px;
+      animation: babyConfettiDance 0.5s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+
+    /* =========================================================================
+       CINEMATIC END CREDITS SCENE ANIMATIONS
+       ========================================================================= */
+    .credits-top-scrim {
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.84) 0%, rgba(2, 6, 23, 0.35) 58%, rgba(2, 6, 23, 0) 100%);
+    }
+    .credits-bottom-scrim {
+      background: linear-gradient(0deg, rgba(2, 6, 23, 0.90) 0%, rgba(2, 6, 23, 0.48) 62%, rgba(2, 6, 23, 0) 100%);
+    }
+    .credits-divider {
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent 0%, #fde047 28%, #f472b6 52%, #38bdf8 76%, transparent 100%);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+    @keyframes creditsBeatEnter {
+      0%   { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes creditsCardRise {
+      0%   { opacity: 0; transform: translateY(34px) scale(0.92); }
+      70%  { opacity: 1; transform: translateY(-4px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes creditsFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-8px); }
+    }
+    @keyframes creditsCardSheen {
+      0%   { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    .credits-beat-enter {
+      animation: creditsBeatEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .credits-float {
+      animation: creditsFloat 3.2s ease-in-out infinite;
+    }
+    .credits-dev-card,
+    .credits-thanks-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .credits-dev-card::after,
+    .credits-thanks-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      animation: creditsCardSheen 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .credits-stagger-1 {
+      opacity: 0;
+      animation: creditsCardRise 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+    .credits-stagger-2 {
+      opacity: 0;
+      animation: creditsCardRise 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards;
+    }
+    .credits-stagger-3 {
+      opacity: 0;
+      animation: creditsCardRise 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+    }
+
+    /* =========================================================================
+       EXTREME MODE VISUAL THEME, PULSE & LEADERBOARD PRESTIGE BADGE
+       ========================================================================= */
+    @keyframes extremeCtaPulse {
+      0%, 100% {
+        box-shadow: 0 6px 0 rgba(15, 23, 42, 0.45), 0 0 0 0 rgba(239, 68, 68, 0.80), 0 12px 30px rgba(153, 27, 27, 0.55);
+      }
+      50% {
+        box-shadow: 0 6px 0 rgba(15, 23, 42, 0.45), 0 0 0 12px rgba(239, 68, 68, 0), 0 16px 38px rgba(245, 158, 11, 0.55);
+      }
+    }
+    .btn-worm-extreme {
+      animation: extremeCtaPulse 1.75s ease-in-out infinite;
+    }
+    .extreme-toggle-on {
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.92) 0%, rgba(153, 27, 27, 0.85) 55%, rgba(180, 83, 9, 0.85) 100%) !important;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+    }
+    .extreme-modal-shell {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(239, 68, 68, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 86% 85%, rgba(245, 158, 11, 0.20) 0%, transparent 48%),
+        linear-gradient(155deg, rgba(24, 6, 12, 0.96) 0%, rgba(30, 14, 38, 0.96) 52%, rgba(9, 10, 22, 0.98) 100%);
+      backdrop-filter: blur(22px);
+      border: 2.5px solid rgba(251, 113, 133, 0.72);
+      box-shadow: 0 32px 90px rgba(2, 6, 23, 0.88), 0 0 46px rgba(239, 68, 68, 0.28);
+    }
+    .lb-extreme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fef08a;
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #d97706 100%);
+      border: 1.5px solid #fde047;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
